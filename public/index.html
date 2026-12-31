@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Google search results analysis and comparison tool">
+
+    <title>SERP Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <h1>SERP Explorer</h1>
+            <p>Google Search Analytics</p>
+        </div>
+        <span class="version">v1.0</span>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <span class="eyebrow">SEARCH INTELLIGENCE</span>
+            <h2>Explore search results.</h2>
+            <p>
+                Analyze, compare and export Google search results.
+            </p>
+        </section>
+
+        <section class="search-panel">
+
+            <form id="search-form">
+
+                <label for="keyword">Search keyword</label>
+
+                <div class="search-row">
+                    <input
+                        type="text"
+                        id="keyword"
+                        name="keyword"
+                        placeholder="Enter a keyword or phrase..."
+                        required
+                        maxlength="200"
+                    >
+
+                    <button type="submit" id="search-button">
+                        Analyze
+                    </button>
+                </div>
+
+                <fieldset class="search-method">
+                    <legend>Search method</legend>
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="serpapi" checked>
+                        SerpApi
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="scraper">
+                        Web Scraper
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="compare">
+                        Compare both
+                    </label>
+                </fieldset>
+
+            </form>
+
+        </section>
+
+        <div id="status" role="status" aria-live="polite"></div>
+
+        <section id="dashboard" hidden>
+
+            <div class="section-heading">
+                <h2>Search overview</h2>
+                <span id="duration"></span>
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <p>Total results</p>
+                    <strong id="total-count">0</strong>
+                </article>
+
+                <article class="stat-card organic">
+                    <p>Organic results</p>
+                    <strong id="organic-count">0</strong>
+                </article>
+
+                <article class="stat-card paid">
+                    <p>Paid advertisements</p>
+                    <strong id="paid-count">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <p>Result match</p>
+                    <strong id="overlap">—</strong>
+                </article>
+
+            </div>
+
+            <section class="distribution-panel">
+                <h3>Results distribution</h3>
+
+                <div class="distribution-bar">
+                    <div id="organic-bar"></div>
+                    <div id="paid-bar"></div>
+                </div>
+
+                <div id="distribution-legend"></div>
+            </section>
+
+            <section id="comparison-panel" hidden>
+                <h3>Source comparison</h3>
+                <div id="comparison-results"></div>
+            </section>
+
+            <section class="results-panel">
+
+                <div class="section-heading">
+                    <h2>Search results</h2>
+
+                    <div class="export-actions">
+                        <button id="export-json" type="button">
+                            Download JSON
+                        </button>
+
+                        <button id="export-csv" type="button">
+                            Download CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <label for="result-filter">
+                        Result type
+                    </label>
+
+                    <select id="result-filter">
+                        <option value="all">All results</option>
+                        <option value="organic">Organic only</option>
+                        <option value="paid">Paid only</option>
+                    </select>
+                </div>
+
+                <div id="results-list"></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>SERP Explorer · Google Search Analysis Tool</p>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,479 @@
+/* 1. Design system */
+
+:root {
+    --background: #f1f5f9;
+    --surface: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --navy: #0f172a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --organic: #16a34a;
+    --paid: #d97706;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+/* 2. Global styles */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* 3. Header */
+
+.header {
+    background: var(--navy);
+    color: white;
+    padding: 22px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand h1 {
+    font-size: 24px;
+    letter-spacing: -0.8px;
+}
+
+.brand p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.version {
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+/* 4. Main layout */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    min-height: 80vh;
+}
+
+.hero {
+    margin-bottom: 32px;
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h2 {
+    font-size: clamp(30px, 5vw, 46px);
+    letter-spacing: -1.5px;
+    color: var(--navy);
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.hero p {
+    color: var(--muted);
+}
+
+/* 5. Search panel */
+
+.search-panel,
+.distribution-panel,
+.results-panel,
+#comparison-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+.search-panel label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.search-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+#keyword {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--text);
+}
+
+#keyword:focus {
+    border-color: var(--primary);
+    background: white;
+}
+
+#search-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 30px;
+    font-weight: 600;
+}
+
+#search-button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* 6. Search methods */
+
+.search-method {
+    border: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-method legend {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.search-method label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.search-method label:has(input:checked) {
+    background: #eff6ff;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+input[type="radio"] {
+    accent-color: var(--primary);
+}
+
+/* 7. Status messages */
+
+#status:not(:empty) {
+    padding: 16px 20px;
+    margin: 20px 0;
+    background: #eff6ff;
+    color: var(--primary-dark);
+    border-radius: 10px;
+}
+
+#status.error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* 8. Dashboard */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    color: var(--navy);
+}
+
+#duration {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.stat-card strong {
+    font-size: 34px;
+    letter-spacing: -1px;
+    color: var(--navy);
+}
+
+.stat-card.organic strong {
+    color: var(--organic);
+}
+
+.stat-card.paid strong {
+    color: var(--paid);
+}
+
+#overlap {
+    color: var(--primary);
+}
+
+/* 9. Distribution chart */
+
+.distribution-panel h3,
+#comparison-panel h3 {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.distribution-bar {
+    display: flex;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--border);
+}
+
+#organic-bar {
+    width: 0;
+    background: var(--organic);
+    transition: width 0.5s ease;
+}
+
+#paid-bar {
+    width: 0;
+    background: #f59e0b;
+    transition: width 0.5s ease;
+}
+
+#distribution-legend {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* 10. Filters and export */
+
+.export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.export-actions button {
+    background: white;
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.export-actions button:hover:not(:disabled) {
+    background: #eff6ff;
+}
+
+.filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+#result-filter {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+}
+
+/* 11. Result cards */
+
+.result-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: box-shadow 0.2s;
+    overflow-wrap: anywhere;
+}
+
+.result-card:hover {
+    box-shadow: var(--shadow);
+}
+
+.result-card h3 {
+    font-size: 17px;
+    margin: 8px 0;
+}
+
+.result-card a {
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+.result-card a:hover {
+    text-decoration: underline;
+}
+
+.result-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.result-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.badge.organic {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.paid {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* 12. Footer */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+}
+
+/* 13. Responsive design */
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 28px 16px;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    .search-panel,
+    .distribution-panel,
+    .results-panel,
+    #comparison-panel {
+        padding: 18px;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card strong {
+        font-size: 28px;
+    }
+
+    .search-method {
+        flex-direction: column;
+    }
+
+    .export-actions button {
+        flex: 1;
+    }
+}

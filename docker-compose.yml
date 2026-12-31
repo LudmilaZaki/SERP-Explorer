@@ -1,0 +1,8 @@
+services:
+  serp-explorer:
+    build: .
+    ports:
+      - "8888:8888"
+    env_file:
+      - .env
+    init: true

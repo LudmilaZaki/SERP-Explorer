@@ -1,0 +1,24 @@
+{
+  "name": "serp-explorer",
+  "version": "1.0.0",
+  "description": "Google SERP analysis and comparison tool",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "netlify dev",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "netlify-cli": "^27.33.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "css-select": "^7.0.0",
+    "htmlparser2": "^12.0.0",
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}
