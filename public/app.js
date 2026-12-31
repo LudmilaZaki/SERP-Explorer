@@ -1,3 +1,7 @@
+
+import { toJson, toCsv } from "./export.js";
+import { translate } from "./translations.js";
+
 // 1. DOM elements
 
 const form = document.getElementById("search-form");
@@ -5,37 +9,159 @@ const keywordInput = document.getElementById("keyword");
 const searchButton = document.getElementById("search-button");
 const status = document.getElementById("status");
 const dashboard = document.getElementById("dashboard");
-const resultFilter = document.getElementById("result-filter");
 const resultsList = document.getElementById("results-list");
+
+const languageButtons = document.querySelectorAll(".language-button");
 
 let currentResults = [];
 let currentKeyword = "";
+let currentDuration = null;
+let currentStatusKey = "";
+let currentStatusError = false;
+let isSearching = false;
+let currentLanguage = "en";
 
-// 2. Status messages
+// 2. Language management
 
-function showStatus(message, isError = false) {
-    status.textContent = message;
-    status.classList.toggle("error", isError);
+try {
+    const savedLanguage = localStorage.getItem("serp-language");
+
+    if (["cs", "en"].includes(savedLanguage)) {
+        currentLanguage = savedLanguage;
+    }
+} catch {
+    // Use English if localStorage is unavailable.
 }
 
-// 3. Search request
+function t(key) {
+    return translate(currentLanguage, key);
+}
+
+function applyLanguage() {
+    document.documentElement.lang = currentLanguage;
+
+    document.querySelectorAll("[data-i18n]")
+        .forEach(element => {
+            element.textContent = t(element.dataset.i18n);
+        });
+
+    document.querySelectorAll("[data-i18n-placeholder]")
+        .forEach(element => {
+            element.placeholder = t(
+                element.dataset.i18nPlaceholder
+            );
+        });
+
+    document.getElementById("meta-description")
+        .setAttribute("content", t("heroDescription"));
+
+    document.querySelector(".language-switcher")
+        .setAttribute("aria-label", t("languageLabel"));
+
+    languageButtons.forEach(button => {
+        const isActive =
+            button.dataset.lang === currentLanguage;
+
+        button.classList.toggle("active", isActive);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isActive)
+        );
+    });
+
+    updateSearchButton();
+    renderStatus();
+
+    if (!dashboard.hidden) {
+        updateDashboard();
+        renderResults();
+    }
+}
+
+function setLanguage(language) {
+    if (!["cs", "en"].includes(language)) {
+        return;
+    }
+
+    currentLanguage = language;
+
+    try {
+        localStorage.setItem("serp-language", language);
+    } catch {
+        // Language switching still works without storage.
+    }
+
+    applyLanguage();
+}
+
+languageButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        setLanguage(button.dataset.lang);
+    });
+});
+
+// 3. Status messages
+
+function showStatus(key, isError = false) {
+    currentStatusKey = key;
+    currentStatusError = isError;
+
+    renderStatus();
+}
+
+function renderStatus() {
+    status.textContent = currentStatusKey
+        ? t(currentStatusKey)
+        : "";
+
+    status.classList.toggle(
+        "error",
+        currentStatusError
+    );
+}
+
+function updateSearchButton() {
+    searchButton.disabled = isSearching;
+
+    searchButton.textContent = isSearching
+        ? t("analyzing")
+        : t("searchButton");
+}
+
+// 4. Search request
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const keyword = keywordInput.value.trim();
-    const mode = new FormData(form).get("mode");
-
-    if (!keyword) {
-        showStatus("Please enter a keyword.", true);
+    if (isSearching) {
         return;
     }
 
-    searchButton.disabled = true;
-    searchButton.textContent = "Analyzing...";
+    const keyword = keywordInput.value.trim();
+
+    if (!keyword) {
+        showStatus("emptyKeyword", true);
+        return;
+    }
+
+    if (keyword.length > 200) {
+        showStatus("invalidKeyword", true);
+        return;
+    }
+
+    isSearching = true;
+    updateSearchButton();
+
     dashboard.hidden = true;
 
-    showStatus("Retrieving Google search results...");
+    currentResults = [];
+    currentKeyword = "";
+    currentDuration = null;
+
+    resultsList.replaceChildren();
+
+    showStatus("searching");
 
     try {
         const response = await fetch("/api/search", {
@@ -44,162 +170,133 @@ form.addEventListener("submit", async (event) => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                keyword,
-                mode,
-                filter: "all"
+                keyword
             })
         });
-        const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Search failed.");
+            showStatus("searchFailed", true);
+            return;
         }
 
-        currentResults = data.results;
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            showStatus("invalidResponse", true);
+            return;
+        }
+
+        if (!Array.isArray(data?.results)) {
+            showStatus("invalidResponse", true);
+            return;
+        }
+
+        currentResults = data.results.map(result => ({
+            position: result.position,
+            title: result.title,
+            url: result.url,
+            domain: result.domain,
+            description: result.description
+        }));
+
         currentKeyword = keyword;
 
-        updateDashboard(data);
+        currentDuration = Number.isFinite(data.durationMs)
+            ? data.durationMs
+            : null;
+
+        updateDashboard();
         renderResults();
 
         dashboard.hidden = false;
-        showStatus("Analysis completed successfully.");
+
+        showStatus(
+            currentResults.length > 0
+                ? "searchCompleted"
+                : "noResults"
+        );
 
     } catch (error) {
-        showStatus(error.message, true);
+        console.error("Search request failed:", error);
+
+        showStatus(
+            error instanceof TypeError
+                ? "networkError"
+                : "searchFailed",
+            true
+        );
 
     } finally {
-        searchButton.disabled = false;
-        searchButton.textContent = "Analyze";
+        isSearching = false;
+        updateSearchButton();
     }
 });
 
-// 4. Dashboard statistics
+// 5. Dashboard statistics
 
-function updateDashboard(data) {
-    const total = currentResults.length;
+function updateDashboard() {
+    document.getElementById("organic-count").textContent =
+        currentResults.length;
 
-    const organic = currentResults.filter(
-        result => result.type === "organic"
-    ).length;
+    const locale = currentLanguage === "cs"
+        ? "cs-CZ"
+        : "en-US";
 
-    const paid = currentResults.filter(
-        result => result.type === "paid"
-    ).length;
-
-    document.getElementById("total-count").textContent = total;
-    document.getElementById("organic-count").textContent = organic;
-    document.getElementById("paid-count").textContent = paid;
+    const duration = currentDuration !== null
+        ? new Intl.NumberFormat(locale, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(currentDuration / 1000)
+        : null;
 
     document.getElementById("duration").textContent =
-        `Completed in ${(data.durationMs / 1000).toFixed(2)} s`;
+        duration !== null
+            ? `${duration} ${t("seconds")}`
+            : "—";
 
-    const overlap = data.comparison?.overlapPercentage;
+    document.getElementById("export-json").disabled =
+        currentResults.length === 0;
 
-    document.getElementById("overlap").textContent =
-        overlap == null ? "—" : `${overlap}%`;
-
-    const organicPercent = total
-        ? Math.round((organic / total) * 100)
-        : 0;
-
-    const paidPercent = total
-        ? Math.round((paid / total) * 100)
-        : 0;
-
-    document.getElementById("organic-bar").style.width =
-        `${organicPercent}%`;
-
-    document.getElementById("paid-bar").style.width =
-        `${paidPercent}%`;
-
-    document.getElementById("distribution-legend").textContent =
-        `Organic: ${organicPercent}% | Paid: ${paidPercent}%`;
-
-    renderComparison(data.comparison);
+    document.getElementById("export-csv").disabled =
+        currentResults.length === 0;
 }
 
-// 5. Source comparison
-
-function renderComparison(comparison) {
-    const panel = document.getElementById("comparison-panel");
-    const content = document.getElementById("comparison-results");
-
-    panel.hidden = !comparison;
-    content.replaceChildren();
-
-    if (!comparison) return;
-
-    const rows = [
-        ["Matching results", comparison.common?.length ?? 0],
-        ["Only SerpApi", comparison.onlySerpApi?.length ?? 0],
-        ["Only Web Scraper", comparison.onlyScraper?.length ?? 0]
-    ];
-
-    for (const [label, value] of rows) {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = `${label}: ${value}`;
-        content.appendChild(paragraph);
-    }
-}
-
-// 6. Filtering
-
-function getFilteredResults() {
-    const filter = resultFilter.value;
-
-    if (filter === "all") {
-        return currentResults;
-    }
-
-    return currentResults.filter(
-        result => result.type === filter
-    );
-}
-
-resultFilter.addEventListener("change", renderResults);
-
-// 7. Display search results
+// 6. Display search results
 
 function renderResults() {
-    const results = getFilteredResults();
-
     resultsList.replaceChildren();
 
-    if (results.length === 0) {
-        resultsList.textContent = "No matching results.";
+    if (currentResults.length === 0) {
+        resultsList.textContent = t("noResults");
         return;
     }
 
-    for (const result of results) {
+    for (const result of currentResults) {
         const card = document.createElement("article");
         card.className = "result-card";
 
         const meta = document.createElement("div");
         meta.className = "result-meta";
 
-        const badge = document.createElement("span");
-        const isPaid = result.type === "paid";
-
-        badge.className = isPaid
-            ? "badge paid"
-            : "badge organic";
-
-        badge.textContent = isPaid
-            ? "Paid advertisement"
-            : "Organic result";
-
-        const source = document.createElement("span");
-        source.textContent = `Source: ${result.source}`;
-
         const position = document.createElement("span");
-        position.textContent = `Position: ${result.position ?? "—"}`;
 
-        meta.append(badge, source, position);
+        position.textContent =
+            result.position !== null &&
+            result.position !== undefined
+                ? `${t("position")}: ${result.position}`
+                : t("unknownPosition");
+
+        meta.appendChild(position);
 
         const title = document.createElement("h3");
         const link = document.createElement("a");
 
-        link.textContent = result.title || result.url;
+        link.textContent =
+            result.title ||
+            result.url ||
+            t("untitledResult");
 
         try {
             const url = new URL(result.url);
@@ -216,17 +313,20 @@ function renderResults() {
         title.appendChild(link);
 
         const domain = document.createElement("p");
-        domain.textContent = result.domain || result.url;
+        domain.textContent =
+            result.domain || result.url || "";
 
         const description = document.createElement("p");
-        description.textContent = result.description || "";
+        description.textContent =
+            result.description || "";
 
         card.append(meta, title, domain, description);
+
         resultsList.appendChild(card);
     }
 }
 
-// 8. Download helper
+// 7. Download helper
 
 function downloadFile(content, filename, mimeType) {
     const blob = new Blob([content], {
@@ -251,64 +351,41 @@ function getFilename(extension) {
         .replace(/[^\p{L}\p{N}-]+/gu, "_")
         .slice(0, 80);
 
-    return `serp-${safeKeyword}.${extension}`;
+    return `serp-${safeKeyword || "results"}.${extension}`;
 }
 
-// 9. JSON export
+// 8. JSON export
 
 document.getElementById("export-json")
     .addEventListener("click", () => {
-        const results = getFilteredResults();
+        if (currentResults.length === 0) {
+            showStatus("noExportResults", true);
+            return;
+        }
 
         downloadFile(
-            JSON.stringify(results, null, 2),
+            toJson(currentResults),
             getFilename("json"),
             "application/json;charset=utf-8"
         );
     });
 
-// 10. CSV export
-
-function escapeCsv(value) {
-    let text = String(value ?? "");
-
-    // Protect spreadsheet applications from formula injection.
-    if (/^\s*[=+\-@]|^[\t\r\n]/.test(text)) {
-        text = "'" + text;
-    }
-
-    return `"${text.replace(/"/g, '""')}"`;
-}
+// 9. CSV export
 
 document.getElementById("export-csv")
     .addEventListener("click", () => {
-        const results = getFilteredResults();
-
-        const columns = [
-            "position",
-            "title",
-            "url",
-            "domain",
-            "description",
-            "type",
-            "isPaid",
-            "source"
-        ];
-
-        const rows = results.map(result =>
-            columns.map(column =>
-                escapeCsv(result[column])
-            ).join(",")
-        );
-
-        const csv = [
-            columns.join(","),
-            ...rows
-        ].join("\r\n");
+        if (currentResults.length === 0) {
+            showStatus("noExportResults", true);
+            return;
+        }
 
         downloadFile(
-            "\uFEFF" + csv,
+            "\uFEFF" + toCsv(currentResults),
             getFilename("csv"),
             "text/csv;charset=utf-8"
         );
     });
+
+// 10. Initialize application
+
+applyLanguage();

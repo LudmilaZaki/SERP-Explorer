@@ -1,7 +1,8 @@
+
 {
   "name": "serp-explorer",
   "version": "1.0.0",
-  "description": "Google SERP analysis and comparison tool",
+  "description": "Google organic search results analysis and export tool",
   "scripts": {
     "test": "vitest run",
     "dev": "netlify dev",
@@ -14,12 +15,6 @@
   "devDependencies": {
     "netlify-cli": "^27.33.0",
     "vitest": "^5.1.2"
-  },
-  "dependencies": {
-    "@sparticuz/chromium": "^158.0.1",
-    "css-select": "^7.0.0",
-    "htmlparser2": "^12.0.0",
-    "playwright": "^1.66.1"
   },
   "private": true
 }

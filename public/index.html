@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,8 @@
           content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-          content="Google search results analysis and comparison tool">
+          content="Analyze and export organic Google search results"
+          id="meta-description">
 
     <title>SERP Explorer</title>
     <link rel="stylesheet" href="style.css">
@@ -17,18 +19,58 @@
     <header class="header">
         <div class="brand">
             <h1>SERP Explorer</h1>
-            <p>Google Search Analytics</p>
+            <p data-i18n="brandSubtitle">
+                Google Search Analytics
+            </p>
         </div>
-        <span class="version">v1.0</span>
+
+        <div class="header-actions">
+
+            <div class="language-switcher"
+                 role="group"
+                 aria-label="Language">
+
+                <button
+                    type="button"
+                    class="language-button"
+                    data-lang="cs"
+                    lang="cs"
+                    aria-label="Čeština"
+                    aria-pressed="false"
+                >CZ</button>
+
+                <span class="language-divider"
+                      aria-hidden="true">|</span>
+
+                <button
+                    type="button"
+                    class="language-button active"
+                    data-lang="en"
+                    lang="en"
+                    aria-label="English"
+                    aria-pressed="true"
+                >EN</button>
+
+            </div>
+
+            <span class="version">v1.0</span>
+
+        </div>
     </header>
 
     <main class="container">
 
         <section class="hero">
-            <span class="eyebrow">SEARCH INTELLIGENCE</span>
-            <h2>Explore search results.</h2>
-            <p>
-                Analyze, compare and export Google search results.
+            <span class="eyebrow" data-i18n="eyebrow">
+                SEARCH INTELLIGENCE
+            </span>
+
+            <h2 data-i18n="heroTitle">
+                Explore search results.
+            </h2>
+
+            <p data-i18n="heroDescription">
+                Analyze and export organic Google search results.
             </p>
         </section>
 
@@ -36,7 +78,9 @@
 
             <form id="search-form">
 
-                <label for="keyword">Search keyword</label>
+                <label for="keyword" data-i18n="searchLabel">
+                    Search keyword
+                </label>
 
                 <div class="search-row">
                     <input
@@ -44,116 +88,80 @@
                         id="keyword"
                         name="keyword"
                         placeholder="Enter a keyword or phrase..."
+                        data-i18n-placeholder="searchPlaceholder"
                         required
                         maxlength="200"
                     >
 
-                    <button type="submit" id="search-button">
+                    <button
+                        type="submit"
+                        id="search-button"
+                        data-i18n="searchButton"
+                    >
                         Analyze
                     </button>
                 </div>
-
-                <fieldset class="search-method">
-                    <legend>Search method</legend>
-
-                    <label>
-                        <input type="radio" name="mode"
-                               value="serpapi" checked>
-                        SerpApi
-                    </label>
-
-                    <label>
-                        <input type="radio" name="mode"
-                               value="scraper">
-                        Web Scraper
-                    </label>
-
-                    <label>
-                        <input type="radio" name="mode"
-                               value="compare">
-                        Compare both
-                    </label>
-                </fieldset>
 
             </form>
 
         </section>
 
-        <div id="status" role="status" aria-live="polite"></div>
+        <div id="status"
+             role="status"
+             aria-live="polite"></div>
 
         <section id="dashboard" hidden>
 
             <div class="section-heading">
-                <h2>Search overview</h2>
-                <span id="duration"></span>
+                <h2 data-i18n="overviewTitle">
+                    Search overview
+                </h2>
             </div>
 
             <div class="stats-grid">
 
-                <article class="stat-card">
-                    <p>Total results</p>
-                    <strong id="total-count">0</strong>
-                </article>
-
                 <article class="stat-card organic">
-                    <p>Organic results</p>
+                    <p data-i18n="organicResults">
+                        Organic results
+                    </p>
                     <strong id="organic-count">0</strong>
                 </article>
 
-                <article class="stat-card paid">
-                    <p>Paid advertisements</p>
-                    <strong id="paid-count">0</strong>
-                </article>
-
                 <article class="stat-card">
-                    <p>Result match</p>
-                    <strong id="overlap">—</strong>
+                    <p data-i18n="searchDuration">
+                        Search duration
+                    </p>
+                    <strong id="duration">—</strong>
                 </article>
 
             </div>
 
-            <section class="distribution-panel">
-                <h3>Results distribution</h3>
-
-                <div class="distribution-bar">
-                    <div id="organic-bar"></div>
-                    <div id="paid-bar"></div>
-                </div>
-
-                <div id="distribution-legend"></div>
-            </section>
-
-            <section id="comparison-panel" hidden>
-                <h3>Source comparison</h3>
-                <div id="comparison-results"></div>
-            </section>
-
             <section class="results-panel">
 
                 <div class="section-heading">
-                    <h2>Search results</h2>
+                    <h2 data-i18n="resultsTitle">
+                        Search results
+                    </h2>
 
                     <div class="export-actions">
-                        <button id="export-json" type="button">
+
+                        <button
+                            id="export-json"
+                            type="button"
+                            data-i18n="downloadJson"
+                        >
                             Download JSON
                         </button>
 
-                        <button id="export-csv" type="button">
+                        <button
+                            id="export-csv"
+                            type="button"
+                            data-i18n="downloadCsv"
+                        >
                             Download CSV
                         </button>
+
                     </div>
-                </div>
-
-                <div class="filters">
-                    <label for="result-filter">
-                        Result type
-                    </label>
-
-                    <select id="result-filter">
-                        <option value="all">All results</option>
-                        <option value="organic">Organic only</option>
-                        <option value="paid">Paid only</option>
-                    </select>
                 </div>
 
                 <div id="results-list"></div>
@@ -165,7 +173,9 @@
     </main>
 
     <footer>
-        <p>SERP Explorer · Google Search Analysis Tool</p>
+        <p data-i18n="footer">
+            SERP Explorer · Google Search Analysis Tool
+        </p>
     </footer>
 
     <script type="module" src="app.js"></script>
