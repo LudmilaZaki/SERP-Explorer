@@ -16,6 +16,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
     "css-select": "^7.0.0",
     "htmlparser2": "^12.0.0",
     "playwright": "^1.66.1"

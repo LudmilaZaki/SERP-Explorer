@@ -1,10 +1,12 @@
+
 [build]
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["playwright", "playwright-core"]
+  external_node_modules = ["playwright", "playwright-core", "@sparticuz/chromium"]
+  included_files = ["node_modules/@sparticuz/chromium/bin/**"]
 
 [dev]
   framework = "#static"

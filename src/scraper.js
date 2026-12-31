@@ -1,3 +1,4 @@
+
 import { chromium } from "playwright";
 import { parseDocument, DomUtils } from "htmlparser2";
 import { selectAll, selectOne } from "css-select";
@@ -94,6 +95,33 @@ export function parseGoogleHtml(html) {
     return results;
 }
 
+async function launchBrowser() {
+    const isServerless = Boolean(
+        process.env.AWS_LAMBDA_FUNCTION_NAME
+        || process.env.SERP_SERVERLESS === "true"
+    );
+
+    if (isServerless) {
+        console.log("Launching serverless Chromium.");
+
+        const { default: serverlessChromium } =
+            await import("@sparticuz/chromium");
+
+        return chromium.launch({
+            args: serverlessChromium.args,
+            executablePath:
+                await serverlessChromium.executablePath(),
+            headless: true
+        });
+    }
+
+    console.log("Launching local Chromium.");
+
+    return chromium.launch({
+        headless: true
+    });
+}
+
 export async function searchScraper(keyword) {
     const params = new URLSearchParams({
         q: keyword,
@@ -102,9 +130,7 @@ export async function searchScraper(keyword) {
         start: "0"
     });
 
-    const browser = await chromium.launch({
-        headless: true
-    });
+    const browser = await launchBrowser();
 
     try {
         const page = await browser.newPage({
@@ -119,9 +145,14 @@ export async function searchScraper(keyword) {
             }
         );
 
-        console.log("Page URL:", page.url());
         console.log("Page title:", await page.title());
-        console.log("Page text:", await page.locator("body").innerText());
+
+        if (new URL(page.url()).pathname.startsWith("/sorry")) {
+            throw new Error(
+                "Google blocked automated search requests."
+            );
+        }
+
         await page.waitForSelector("#search", {
             timeout: 10000
         });
